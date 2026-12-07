@@ -37,13 +37,11 @@ video{width:100%;max-width:900px;background:#000;border-radius:10px;margin-top:1
 
 <div id="playerPage">
 <h2 style="margin-bottom:10px">IBO FR PLAYER - CANAIS</h2>
-<input id="user" placeholder="Usuário - ex: 671001356">
-<input id="pass" placeholder="Senha - ex: 559420278" type="password">
-<button class="btn btn-painel" onclick="carregar()">ENTRAR E CARREGAR CANAIS</button>
+<p id="status" style="margin-top:10px">Conectando com MAC: <b id="macLogin"></b>...</p>
+<button class="btn btn-painel" onclick="carregarAuto()">ENTRAR AUTOMATICO</button>
 <button class="btn" style="background:#444;color:#fff" onclick="voltar()">VOLTAR</button>
 <video id="video" controls autoplay></video>
 <div id="canais"></div>
-<p id="status" style="margin-top:10px"></p>
 </div>
 
 <script>
@@ -61,30 +59,39 @@ document.getElementById('waLink').href = 'https://wa.me/5531991849080?text='+enc
 function abrirPlayer(){ document.getElementById('homePage').style.display='none'; document.getElementById('playerPage').style.display='block'; }
 function voltar(){ document.getElementById('playerPage').style.display='none'; document.getElementById('homePage').style.display='block'; }
 
-async function carregar(){
-  let u=document.getElementById('user').value.trim();
-  let p=document.getElementById('pass').value.trim();
-  if(!u||!p){ alert('Coloque usuário e senha que o vendedor te passou'); return; }
-  document.getElementById('status').innerText='Carregando canais...';
-  // Usa o DNS do seu painel
-  let api='http://kyup.top/player_api.php?username='+u+'&password='+p+'&action=get_live_streams';
+function abrirPlayer(){ 
+  document.getElementById('homePage').style.display='none'; 
+  document.getElementById('playerPage').style.display='block'; 
+  carregarAuto();
+}
+ async function carregarAuto(){
+  let macFull = localStorage.getItem('ibo_mac');
+  document.getElementById('macLogin').innerText = macFull;
+  let macSemPonto = macFull.replace(/:/g,'');
+  document.getElementById('status').innerText = 'Conectando com MAC '+macFull+'... Aguarde';
+  let api = 'http://kyup.top/get.php?username='+macSemPonto+'&password='+macSemPonto+'&type=m3u_plus&output=mpegts';
   try{
-    let r=await fetch('https://api.allorigins.win/raw?url='+encodeURIComponent(api));
-    let lista=await r.json();
-    let div=document.getElementById('canais'); div.innerHTML='';
-    lista.slice(0,200).forEach(c=>{
-      let d=document.createElement('div'); d.className='canal'; d.innerText=c.name;
-      d.onclick=()=>play('http://kyup.top/live/'+u+'/'+p+'/'+c.stream_id+'.m3u8');
-      div.appendChild(d);
-    });
-    document.getElementById('status').innerText='Canais carregados: '+lista.length+' - Clique em um canal para assistir';
-  }catch(e){ document.getElementById('status').innerText='Erro ao carregar. Confira usuário/senha ou teste no Wi-Fi.'; }
+    let r = await fetch('https://api.allorigins.win/raw?url='+encodeURIComponent(api));
+    let texto = await r.text();
+    if(texto && texto.includes('#EXTINF')){
+      let linhas = texto.split('\n');
+      let lista = [];
+      for(let i=0;i<linhas.length;i++){
+        if(linhas[i].includes('#EXTINF')){
+          let nome = linhas[i].split(',')[1]||'Canal';
+          let url = linhas[i+1]?.trim();
+          if(url) lista.push({name:nome.trim(), url:url});
+        }
+      }
+      let div = document.getElementById('canais'); div.innerHTML='';
+      lista.slice(0,300).forEach(c=>{
+        let d=document.createElement('div'); d.className='canal'; d.innerText=c.name;
+        d.onclick=()=>play(c.url);
+        div.appendChild(d);
+      });
+      document.getElementById('status').innerText = 'Conectado! Canais: '+lista.length+' - Clique para assistir';
+      return;
+    }
+  }catch(e){}
+  document.getElementById('status').innerText = 'MAC ainda não liberado. Cadastre o MAC '+macFull+' no cine-pulse.tvdm.one e clique de novo.';
 }
-function play(url){
-  let v=document.getElementById('video');
-  if(Hls.isSupported()){ let h=new Hls(); h.loadSource(url); h.attachMedia(v); h.play(); }
-  else if(v.canPlayType('application/vnd.apple.mpegurl')){ v.src=url; v.play(); }
-}
-</script>
-</body>
-</html>
