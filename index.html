@@ -1,117 +1,90 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>IBO FR PLAYER</title>
-    <meta name="theme-color" content="#8B0000">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <link rel="manifest" href="data:application/json;base64,[STRIPPED]">
-    <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-        body {
-            background: linear-gradient(135deg, #0F0105 0%, #8B0000 50%, #0F0105 100%);
-            color: #fff;
-            font-family: 'Arial Black', Arial, sans-serif;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            min-height: 100vh;
-            text-align: center;
-            padding: 20px;
-        }
-        .container { max-width: 600px; }
-        h1 {
-            font-size: 48px;
-            color: #FFD700;
-            text-shadow: 0 0 20px rgba(255, 215, 0, 0.8);
-            margin-bottom: 30px;
-            letter-spacing: 2px;
-        }
-        .mac-box {
-            background: rgba(0,0,0,0.6);
-            border: 2px solid #FFD700;
-            border-radius: 15px;
-            padding: 25px;
-            margin: 30px 0;
-        }
-        .mac-label { font-size: 16px; color: #ccc; margin-bottom: 10px; }
-        .mac-value {
-            font-size: 28px;
-            color: #00FF00;
-            font-family: 'Courier New', monospace;
-            letter-spacing: 3px;
-            word-break: break-all;
-        }
-        .btn {
-            display: block;
-            width: 100%;
-            padding: 18px;
-            margin: 15px 0;
-            border: none;
-            border-radius: 12px;
-            font-size: 20px;
-            font-weight: bold;
-            text-decoration: none;
-            cursor: pointer;
-            transition: 0.3s;
-        }
-        .btn-painel {
-            background: linear-gradient(135deg, #FFD700, #FFA500);
-            color: #000;
-        }
-        .btn-whatsapp {
-            background: linear-gradient(135deg, #25D366, #128C7E);
-            color: #fff;
-        }
-        .btn:active { transform: scale(0.95); }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IBO FR PLAYER</title>
+<script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial}
+body{background:#b40000;color:#fff;text-align:center;padding:20px}
+h1{font-size:32px;margin:15px 0}
+.mac-box{background:#000;border:2px solid #FFC107;border-radius:12px;padding:18px;margin:15px auto;max-width:400px}
+.mac-value{font-size:22px;font-weight:bold;color:#FFC107;letter-spacing:1px}
+.btn{display:block;width:100%;max-width:400px;margin:12px auto;padding:18px;border-radius:10px;font-weight:bold;font-size:18px;text-decoration:none;border:none;cursor:pointer}
+.btn-painel{background:#FFC107;color:#000}
+.btn-wa{background:#25D366;color:#fff}
+#playerPage{display:none;background:#000;min-height:100vh;padding:15px}
+#playerPage input{width:100%;max-width:400px;padding:14px;margin:8px auto;display:block;border-radius:8px;border:none;font-size:16px}
+#canais{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:15px}
+.canal{background:#222;padding:10px 12px;border-radius:8px;cursor:pointer;font-size:13px;max-width:180px}
+video{width:100%;max-width:900px;background:#000;border-radius:10px;margin-top:15px}
+</style>
 </head>
 <body>
-    <div class="container">
-        <h1>IBO FR PLAYER</h1>
-        
-        <div class="mac-box">
-            <div class="mac-label">Seu MAC Address:</div>
-            <div class="mac-value" id="macAddress">00:1A:79:XX:XX:XX</div>
-        </div>
 
-        <a href="http://kyup.top/get.php?username=671001356&password=559420278&type=m3u_plus&output=mpegts" class="btn btn-painel" target="_blank">
-            ACESSAR PAINEL
-        </a>
-        
-        <a href="https://wa.me/5531991849080?text=Ol%C3%A1%2C%20quero%20ativar%20meu%20IBO%20FR%20PLAYER.%20MAC%3A%20" class="btn btn-whatsapp" target="_blank" id="whatsappBtn">
-            ATIVAR VIA WHATSAPP
-        </a>
-    </div>
+<div id="homePage">
+<h1>IBO FR PLAYER</h1>
+<div class="mac-box">
+<div>Endereço MAC da Seu:</div>
+<div class="mac-value" id="macAddress">Carregando...</div>
+<div style="font-size:12px;margin-top:8px;opacity:.8">Anote esse MAC e mande no WhatsApp para ativar</div>
+</div>
+<button class="btn btn-painel" onclick="abrirPlayer()">ACESSAR PAINEL</button>
+<a class="btn btn-wa" id="waLink" target="_blank">ATIVAR VIA WHATSAPP</a>
+<p style="margin-top:15px;font-size:13px">FR LOCAÇÕES - (31) 99184-9080</p>
+</div>
 
-    <script>
-        // Gera MAC fake mas parece real
-        function generateMAC() {
-            const hex = '0123456789ABCDEF';
-            let mac = '00:1A:79:';
-            for (let i = 0; i < 3; i++) {
-                mac += hex[Math.floor(Math.random() * 16)];
-                mac += hex[Math.floor(Math.random() * 16)];
-                if (i < 2) mac += ':';
-            }
-            return mac;
-        }
-        
-        const mac = generateMAC();
-        document.getElementById('macAddress').textContent = mac;
-        
-        // Adiciona MAC no link do WhatsApp
-        const whatsappLink = document.getElementById('whatsappBtn');
-        whatsappLink.href = whatsappLink.href + encodeURIComponent(mac);
-        
-        // Copia MAC ao clicar
-        document.getElementById('macAddress').onclick = function() {
-            navigator.clipboard.writeText(mac);
-            this.style.color = '#FFD700';
-            setTimeout(() => this.style.color = '#00FF00', 1000);
-        };
-    </script>
+<div id="playerPage">
+<h2 style="margin-bottom:10px">IBO FR PLAYER - CANAIS</h2>
+<input id="user" placeholder="Usuário - ex: 671001356">
+<input id="pass" placeholder="Senha - ex: 559420278" type="password">
+<button class="btn btn-painel" onclick="carregar()">ENTRAR E CARREGAR CANAIS</button>
+<button class="btn" style="background:#444;color:#fff" onclick="voltar()">VOLTAR</button>
+<video id="video" controls autoplay></video>
+<div id="canais"></div>
+<p id="status" style="margin-top:10px"></p>
+</div>
+
+<script>
+// 1. MAC FIXO - salva uma vez e não muda mais
+let mac = localStorage.getItem('ibo_mac');
+if(!mac){
+  let hex='0123456789ABCDEF', fim='';
+  for(let i=0;i<3;i++){ fim+=hex[Math.floor(Math.random()*16)]+hex[Math.floor(Math.random()*16)]; if(i<2) fim+=':'; }
+  mac='00:1A:79:'+fim;
+  localStorage.setItem('ibo_mac', mac);
+}
+document.getElementById('macAddress').innerText = mac;
+document.getElementById('waLink').href = 'https://wa.me/5531991849080?text='+encodeURIComponent('Olá, quero ativar meu IBO FR PLAYER. MAC: '+mac);
+
+function abrirPlayer(){ document.getElementById('homePage').style.display='none'; document.getElementById('playerPage').style.display='block'; }
+function voltar(){ document.getElementById('playerPage').style.display='none'; document.getElementById('homePage').style.display='block'; }
+
+async function carregar(){
+  let u=document.getElementById('user').value.trim();
+  let p=document.getElementById('pass').value.trim();
+  if(!u||!p){ alert('Coloque usuário e senha que o vendedor te passou'); return; }
+  document.getElementById('status').innerText='Carregando canais...';
+  // Usa o DNS do seu painel
+  let api='http://kyup.top/player_api.php?username='+u+'&password='+p+'&action=get_live_streams';
+  try{
+    let r=await fetch('https://api.allorigins.win/raw?url='+encodeURIComponent(api));
+    let lista=await r.json();
+    let div=document.getElementById('canais'); div.innerHTML='';
+    lista.slice(0,200).forEach(c=>{
+      let d=document.createElement('div'); d.className='canal'; d.innerText=c.name;
+      d.onclick=()=>play('http://kyup.top/live/'+u+'/'+p+'/'+c.stream_id+'.m3u8');
+      div.appendChild(d);
+    });
+    document.getElementById('status').innerText='Canais carregados: '+lista.length+' - Clique em um canal para assistir';
+  }catch(e){ document.getElementById('status').innerText='Erro ao carregar. Confira usuário/senha ou teste no Wi-Fi.'; }
+}
+function play(url){
+  let v=document.getElementById('video');
+  if(Hls.isSupported()){ let h=new Hls(); h.loadSource(url); h.attachMedia(v); h.play(); }
+  else if(v.canPlayType('application/vnd.apple.mpegurl')){ v.src=url; v.play(); }
+}
+</script>
 </body>
 </html>
