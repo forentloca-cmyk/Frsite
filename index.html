@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IBO FR PLAYER</title>
+<script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial}
+body{background:#b40000;color:#fff;text-align:center;padding:20px}
+h1{font-size:32px;margin:15px 0}
+.mac-box{background:#000;border:2px solid #FFC107;border-radius:12px;padding:18px;margin:15px auto;max-width:400px}
+.mac-value{font-size:22px;font-weight:bold;color:#FFC107;letter-spacing:1px}
+.btn{display:block;width:100%;max-width:400px;margin:12px auto;padding:18px;border-radius:10px;font-weight:bold;font-size:18px;text-decoration:none;border:none;cursor:pointer}
+.btn-painel{background:#FFC107;color:#000}
+.btn-wa{background:#25D366;color:#fff}
+#playerPage{display:none;background:#000;min-height:100vh;padding:15px}
+.tabs{display:flex;gap:8px;justify-content:center;margin:12px 0;flex-wrap:wrap}
+.tab{background:#333;color:#fff;border:none;padding:10px 16px;border-radius:20px;cursor:pointer;font-weight:bold}
+.tab.active{background:#FFC107;color:#000}
+#canais{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:15px}
+.canal{background:#222;padding:10px 12px;border-radius:8px;cursor:pointer;font-size:13px;max-width:180px;text-align:left}
+.canal small{display:block;opacity:.6;font-size:11px}
+video{width:100%;max-width:900px;background:#000;border-radius:10px;margin-top:15px}
+</style>
+</head>
+<body>
+<div id="homePage">
+<h1>IBO FR PLAYER</h1>
+<div class="mac-box">
+<div>Endereço MAC da Seu:</div>
+<div class="mac-value" id="macAddress">Carregando...</div>
+<div style="font-size:12px;margin-top:8px;opacity:.8">Anote esse MAC e mande no WhatsApp para ativar</div>
+</div>
+<button class="btn btn-painel" onclick="abrirPlayer()">ACESSAR PAINEL</button>
+<a class="btn btn-wa" id="waLink" target="_blank">ATIVAR VIA WHATSAPP</a>
+<p style="margin-top:15px;font-size:13px">FR LOCAÇÕES - (31) 99184-9080</p>
+</div>
+<div id="playerPage">
+<h2 style="margin-bottom:10px">IBO FR PLAYER - CANAIS</h2>
+<p id="status" style="margin-top:10px">Conectando com MAC: <b id="macLogin"></b>...</p>
+<button class="btn btn-painel" onclick="carregarAuto()">ENTRAR AUTOMATICO</button>
+<button class="btn" style="background:#444;color:#fff" onclick="voltar()">VOLTAR</button>
+<video id="video" controls autoplay></video>
+<div class="tabs">
+<button class="tab active" id="tabCanais" onclick="mostrar('canais')">📺 CANAIS</button>
+<button class="tab" id="tabFilmes" onclick="mostrar('filmes')">🎬 FILMES</button>
+<button class="tab" id="tabSeries" onclick="mostrar('series')">🎞️ SÉRIES</button>
+<button class="tab" id="tabTodos" onclick="mostrar('todos')">📋 TODOS</button>
+</div>
+<div id="canais"></div>
+</div>
+<script>
+let mac = localStorage.getItem('ibo_mac');
+if(!mac){
+  let hex='0123456789ABCDEF', fim='';
+  for(let i=0;i<3;i++){ fim+=hex[Math.floor(Math.random()*16)]+hex[Math.floor(Math.random()*16)]; if(i<2) fim+=':'; }
+  mac='00:1A:79:'+fim;
+  localStorage.setItem('ibo_mac', mac);
+}
+document.getElementById('macAddress').innerText = mac;
+document.getElementById('waLink').href = 'https://wa.me/5531991849080?text='+encodeURIComponent('Olá, quero ativar meu IBO FR PLAYER. MAC: '+mac);
+let listaTotal = [];
+let filtroAtual = 'canais';
+function abrirPlayer(){
+  document.getElementById('homePage').style.display='none';
+  document.getElementById('playerPage').style.display='block';
+  carregarAuto();
+}
+function voltar(){ document.getElementById('playerPage').style.display='none'; document.getElementById('homePage').style.display='block'; }
+function categoriaDe(nome, group){
+  let g = (group||'').toLowerCase();
+  let n = (nome||'').toLowerCase();
+  if(g.includes('serie') || g.includes('series') || g.includes('série') || n.includes(' s01') || n.includes('s01e') || n.includes('temporada')) return 'series';
+  if(g.includes('filme') || g.includes('movie') || g.includes('film') || g.includes('cinema') || g.includes('vod')) return 'filmes';
+  return 'canais';
+}
+function mostrar(f){
+  filtroAtual = f;
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  let id = f==='canais'?'tabCanais':f==='filmes'?'tabFilmes':f==='series'?'tabSeries':'tabTodos';
+  document.getElementById(id).classList.add('active');
+  render();
+}
+function render(){
+  let div = document.getElementById('canais'); div.innerHTML='';
+  let filtrada = filtroAtual==='todos' ? listaTotal : listaTotal.filter(c=>c.cat===filtroAtual);
+  if(!filtrada.length && listaTotal.length){ filtrada = listaTotal; }
+  filtrada.slice(0,400).forEach(c=>{
+    let d=document.createElement('div'); d.className='canal'; d.innerHTML='<b>'+c.name+'</b><small>'+c.cat+'</small>';
+    d.onclick=()=>play(c.url);
+    div.appendChild(d);
+  });
+  document.getElementById('status').innerText = 'Mostrando '+filtrada.length+' itens - '+filtroAtual.toUpperCase()+' - Clique para assistir';
+}
+async function carregarAuto(){
+  let macFull = localStorage.getItem('ibo_mac');
+  document.getElementById('macLogin').innerText = macFull;
+  let macSemPonto = macFull.replace(/:/g,'');
+  document.getElementById('status').innerText = 'Conectando com MAC '+macFull+'... Aguarde';
+  let tentativas = [
+    'http://kyup.top/get.php?username='+macSemPonto+'&password='+macSemPonto+'&type=m3u_plus&output=mpegts',
+    'http://kyup.top/get.php?username=671001356&password=559420278&type=m3u_plus&output=mpegts'
+  ];
+  for(let api of tentativas){
+    try{
+      let r = await fetch('https://api.allorigins.win/raw?url='+encodeURIComponent(api));
+      let texto = await r.text();
+      if(texto && texto.includes('#EXTINF')){
+        let linhas = texto.split('\n');
+        listaTotal = [];
+        for(let i=0;i<linhas.length;i++){
+          if(linhas[i].includes('#EXTINF')){
+            let parts = linhas[i].split(',');
+            let nome = parts[1] ? parts[1].trim() : 'Canal';
+            let m = linhas[i].match(/group-title="([^"]*)"/);
+            let grp = m ? m[1] : '';
+            let url = linhas[i+1] ? linhas[i+1].trim() : '';
+            if(url) listaTotal.push({name:nome, url:url, cat:categoriaDe(nome, grp), grp:grp});
+          }
+        }
+        let qCanais = listaTotal.filter(x=>x.cat==='canais').length;
+        let qFilmes = listaTotal.filter(x=>x.cat==='filmes').length;
+        let qSeries = listaTotal.filter(x=>x.cat==='series').length;
+        document.getElementById('tabCanais').innerText = '📺 CANAIS ('+qCanais+')';
+        document.getElementById('tabFilmes').innerText = '🎬 FILMES ('+qFilmes+')';
+        document.getElementById('tabSeries').innerText = '🎞️ SÉRIES ('+qSeries+')';
+        mostrar('canais');
+        return;
+      }
+    }catch(e){}
+  }
+  document.getElementById('status').innerText = 'MAC ainda não liberado. Cadastre o MAC '+macFull+' no cine-pulse.tvdm.one e clique de novo.';
+}
+function play(url){
+  let v=document.getElementById('video');
+  if(Hls.isSupported()){ let h=new Hls(); h.loadSource(url); h.attachMedia(v); h.play(); }
+  else if(v.canPlayType('application/vnd.apple.mpegurl')){ v.src=url; v.play(); }
+  v.scrollIntoView({behavior:'smooth'});
+}
+</script>
+</body>
+</html>
