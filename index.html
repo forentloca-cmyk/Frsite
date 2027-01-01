@@ -67,7 +67,7 @@ function precoCredito(v){return Number(v)*1.05}
 function precosTxt(v){return 'À vista/Pix '+brl(v)+' • Débito '+brl(precoDebito(v))+' • Crédito '+brl(precoCredito(v))+' • Crediário '+brl(precoPrazo(v))}
 let limiteProdutos=60;let termoBusca="";function buscarProdutos(v){termoBusca=v.toLowerCase();limiteProdutos=60;render()}function mostrarMais(){limiteProdutos+=60;render()}
 function render(){document.documentElement.style.setProperty('--c',db.loja.cor);vnome.textContent=db.loja.nome;vramo.textContent=(db.loja.ramo||"LOJA").toUpperCase();vslogan.textContent=db.loja.slogan;vend.textContent=db.loja.endereco;vhor.textContent=db.loja.horario;vbanner.src=db.loja.banner||'';vbanner.classList.toggle('hidden',!db.loja.banner);let bv=document.getElementById('bannerView');if(bv){bv.src=db.loja.banner||'';bv.classList.toggle('hidden',!db.loja.banner)}
-let filtrados=db.produtos.filter(p=>!termoBusca||p.nome.toLowerCase().includes(termoBusca)||String(p.cod).includes(termoBusca));qtdProd.textContent=filtrados.length+' produto(s) encontrado(s) - mostrando '+Math.min(limiteProdutos,filtrados.length);btnMais.classList.toggle('hidden',filtrados.length<=limiteProdutos);filtrados=filtrados.slice(0,limiteProdutos);lista.innerHTML=db.categorias.filter(c=>filtrados.some(p=>p.categoria===c)).map(c=>'<h2>'+c+'</h2><div class="grid">'+filtrados.filter(p=>p.categoria===c).map(p=>'<div class="card" style="padding:0;overflow:hidden">'+(p.foto?'<img src="'+p.foto+'" onclick="abrirProduto('+p.id+')" style="width:100%;height:170px;object-fit:cover;display:block;cursor:pointer">':'')+'<div style="padding:15px"><small style="color:#777">Cód. '+(p.cod||p.id)+'</small><br><b onclick="abrirProduto('+p.id+')" style="cursor:pointer">'+p.nome+'</b><p class="preco">À vista/Pix '+brl(p.preco)+' <small>/'+p.un+'</small><br><small>Débito '+brl(precoDebito(p.preco))+' • Crédito '+brl(precoCredito(p.preco))+'</small><br><span style="color:#128c4a">Crediário '+brl(precoPrazo(p.preco))+'</span></p><button class="zap" onclick="addSacola('+p.id+')">🛍️ Adicionar na sacola</button><p></p><button class="zap" style="background:#128c4a" onclick="pedir('+p.id+')">Pedir este no WhatsApp</button></div></div>').join('')+'</div>').join('');
+let filtrados=db.produtos.filter(p=>!termoBusca||(p.nome+' '+(p.categoria||'')).toLowerCase().includes(termoBusca)||String(p.cod).includes(termoBusca));qtdProd.textContent=filtrados.length+' produto(s) encontrado(s) - mostrando '+Math.min(limiteProdutos,filtrados.length);btnMais.classList.toggle('hidden',filtrados.length<=limiteProdutos);filtrados=filtrados.slice(0,limiteProdutos);lista.innerHTML=db.categorias.filter(c=>filtrados.some(p=>p.categoria===c)).map(c=>'<h2>'+c+'</h2><div class="grid">'+filtrados.filter(p=>p.categoria===c).map(p=>'<div class="card" style="padding:0;overflow:hidden">'+(p.foto?'<img src="'+p.foto+'" onclick="abrirProduto('+p.id+')" style="width:100%;height:170px;object-fit:cover;display:block;cursor:pointer">':'')+'<div style="padding:15px"><small style="color:#777">Cód. '+(p.cod||p.id)+'</small><br><b onclick="abrirProduto('+p.id+')" style="cursor:pointer">'+p.nome+'</b><p class="preco">À vista/Pix '+brl(p.preco)+' <small>/'+p.un+'</small><br><small>Débito '+brl(precoDebito(p.preco))+' • Crédito '+brl(precoCredito(p.preco))+'</small><br><span style="color:#128c4a">Crediário '+brl(precoPrazo(p.preco))+'</span></p><button class="zap" onclick="addSacola('+p.id+')">🛍️ Adicionar na sacola</button><p></p><button class="zap" style="background:#128c4a" onclick="pedir('+p.id+')">Pedir este no WhatsApp</button></div></div>').join('')+'</div>').join('');
 nome.value=db.loja.nome;slogan.value=db.loja.slogan;zap.value=db.loja.zap;endereco.value=db.loja.endereco;horario.value=db.loja.horario;cor.value=db.loja.cor;prazoPct.value=db.loja.prazoPct==null?20:db.loja.prazoPct;prazoPct.value=db.loja.prazoPct==null?20:db.loja.prazoPct;
 pcat.innerHTML=db.categorias.map(c=>'<option>'+c+'</option>').join('');
 cats.innerHTML=db.categorias.map((c,i)=>'<div class="row"><input id="cat'+i+'" value="'+c+'"><button onclick="renCat('+i+')">Salvar</button><button class="del" onclick="delCat('+i+')">Excluir</button></div>').join('');
@@ -96,4 +96,149 @@ setInterval(function(){document.querySelectorAll('button').forEach(function(b){i
 document.addEventListener('click',async function(e){var b=e.target.closest('button');if(!b||b.textContent.indexOf('Compartilhar este produto')<0)return;e.preventDefault();e.stopPropagation();var m=document.body.textContent.match(/Cód\.\s*([0-9]+)/);var cod=m?m[1]:'';var link='https://frsite.vercel.app/?produto='+cod;var txt='Olha esse produto na FR Locações 👇\nCód. '+cod+'\n'+link;var card=b;for(var k=0;k<8&&card&&!card.querySelector('img');k++)card=card.parentElement;var img=card?card.querySelector('img'):document.querySelector('img');try{var r=await fetch(img.src);var blob=await r.blob();var file=new File([blob],'produto.jpg',{type:blob.type||'image/jpeg'});if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],text:txt});return}}catch(err){}if(navigator.share)navigator.share({text:txt});else open('https://wa.me/?text='+encodeURIComponent(txt))},true);
 </script><script>
 setInterval(function(){document.querySelectorAll('button').forEach(function(b){if(b.textContent.indexOf('Compartilhar este produto')<0||b.dataset.fb)return;var card=b;for(var k=0;k<8&&card;k++){if(/Cód\.\s*[0-9]+/.test(card.textContent))break;card=card.parentElement}if(!card)return;var m=card.textContent.match(/Cód\.\s*([0-9]+)/);if(!m)return;b.dataset.fb=1;var cod=m[1];var f=document.createElement('button');f.textContent='📘 Postar no Facebook';f.style.cssText='width:100%;margin-top:8px;padding:12px;border:0;border-radius:10px;background:#1877f2;color:#fff;font-weight:bold;cursor:pointer';f.onclick=function(){open('https://www.facebook.com/sharer/sharer.php?u='+encodeURIComponent('https://frsite.vercel.app/?produto='+cod),'_blank')};b.after(f)})},1000);
+</script><script>
+(function(){
+var itens=['Elétrica','Hidráulica','Esgoto','Serralheria','Locação','Ferramentas'];
+var nav=document.createElement('div');
+nav.style.cssText='position:sticky;top:0;z-index:999;background:#0b3d91;display:flex;gap:6px;overflow-x:auto;padding:8px;justify-content:flex-start';
+itens.forEach(function(nome){
+var b=document.createElement('button');
+b.textContent=nome;
+b.style.cssText='background:#ff7a00;color:#fff;border:0;border-radius:20px;padding:9px 14px;font-weight:bold;white-space:nowrap;cursor:pointer;font-size:15px';
+b.onclick=function(){
+var hs=document.querySelectorAll('h2,h3');
+for(var i=0;i<hs.length;i++){
+if(hs[i].textContent.trim().toLowerCase()===nome.toLowerCase()){
+hs[i].scrollIntoView({behavior:'smooth',block:'start'});return;
+}}
+alert('Ainda não tem produto na categoria '+nome);
+};
+nav.appendChild(b);
+});
+var orc=document.createElement('button');
+orc.textContent='Orçamento';
+orc.style.cssText='background:#128c4a;color:#fff;border:0;border-radius:20px;padding:9px 14px;font-weight:bold;white-space:nowrap;cursor:pointer;font-size:15px';
+orc.onclick=function(){window.open('https://wa.me/5531991849080?text='+encodeURIComponent('Olá! Quero fazer um orçamento.'),'_blank')};
+nav.appendChild(orc);
+var azul=document.getElementById('vslogan');if(azul)azul.parentElement.style.display='none';
+var busca=document.getElementById('buscaProd');busca.parentNode.insertBefore(nav,busca);
+})();
+</script><script>
+(function(){
+var f=document.getElementById('clienteForm');
+if(!f)return;
+f.style.display='none';
+var a=document.createElement('p');
+a.innerHTML='Ainda não sou usuário <b style="color:#0b3d91;cursor:pointer">CRIAR CONTA</b>';
+a.style.cssText='text-align:center;margin:18px 0;font-size:16px';
+a.onclick=function(){
+var aberto=f.style.display!=='none';
+f.style.display=aberto?'none':'block';
+a.innerHTML=aberto?'Ainda não sou usuário <b style="color:#0b3d91;cursor:pointer">CRIAR CONTA</b>':'Já sou usuário <b style="color:#0b3d91;cursor:pointer">ENTRAR</b>';
+};
+f.parentNode.insertBefore(a,f);
+})();
+</script><script>
+(function(){
+var f=document.getElementById('clienteForm');
+if(!f)return;
+f.style.display='block';
+var els=[],escondendo=true;
+Array.prototype.forEach.call(f.children,function(el){
+if(el.tagName==='H3'&&el.textContent.indexOf('Já tenho')>-1)escondendo=false;
+if(escondendo){el.style.display='none';els.push(el)}
+});
+var a=f.previousElementSibling;
+if(a&&a.tagName==='P'){
+a.onclick=function(){
+var mostrar=els[0].style.display==='none';
+els.forEach(function(el){el.style.display=mostrar?'':'none'});
+a.innerHTML=mostrar?'Já sou usuário <b style="color:#0b3d91;cursor:pointer">ENTRAR</b>':'Ainda não sou usuário <b style="color:#0b3d91;cursor:pointer">CRIAR CONTA</b>';
+};
+}
+})();
+</script><script>
+(function(){
+var cats=['Elétrica','Hidráulica','Esgoto','Serralheria','Locação','Ferramentas'];
+function mostrar(nome){
+var hs=document.querySelectorAll('h2');
+hs.forEach(function(h){
+var mostrarEssa=!nome||h.textContent.trim().toLowerCase()===nome.toLowerCase();
+h.style.display=mostrarEssa?'':'none';
+var el=h.nextElementSibling;
+while(el&&el.tagName!=='H2'){
+el.style.display=mostrarEssa?'':'none';
+el=el.nextElementSibling;
+}
+});
+window.scrollTo({top:0,behavior:'smooth'});
+}
+document.querySelectorAll('button').forEach(function(b){
+var t=b.textContent.trim();
+if(cats.indexOf(t)>-1){
+b.onclick=function(){mostrar(t)};
+}
+});
+var primeiro=null;
+document.querySelectorAll('button').forEach(function(b){
+if(!primeiro&&b.textContent.trim()==='Elétrica')primeiro=b;
+});
+if(primeiro){
+var todos=document.createElement('button');
+todos.textContent='Todos';
+todos.style.cssText=primeiro.style.cssText;
+todos.onclick=function(){mostrar(null)};
+primeiro.parentNode.insertBefore(todos,primeiro);
+}
+})();
+</script><script>
+(function(){
+var cats=['Elétrica','Hidráulica','Esgoto','Serralheria','Locação','Ferramentas'];
+var atual=null;
+function mostrar(nome){
+atual=nome;
+document.querySelectorAll('h2').forEach(function(h){
+var ok=!nome||h.textContent.trim().toLowerCase()===nome.toLowerCase();
+h.style.display=ok?'':'none';
+var el=h.nextElementSibling;
+while(el&&el.tagName!=='H2'){
+el.style.display=ok?'':'none';
+el=el.nextElementSibling;
+}
+});
+}
+document.querySelectorAll('button').forEach(function(b){
+var t=b.textContent.trim();
+if(cats.indexOf(t)>-1)b.onclick=function(){mostrar(t);window.scrollTo({top:0,behavior:'smooth'})};
+if(t==='Todos')b.onclick=function(){mostrar(null);window.scrollTo({top:0,behavior:'smooth'})};
+});
+document.addEventListener('click',function(e){
+if(e.target&&e.target.textContent&&e.target.textContent.indexOf('Mostrar mais')>-1){
+setTimeout(function(){if(atual)mostrar(atual)},300);
+setTimeout(function(){if(atual)mostrar(atual)},800);
+}
+},true);
+})();
+</script><script>
+(function(){
+var cats=['Elétrica','Hidráulica','Esgoto','Serralheria','Locação','Ferramentas'];
+document.querySelectorAll('button').forEach(function(b){
+var t=b.textContent.trim();
+if(cats.indexOf(t)>-1){
+b.onclick=function(){
+var busca=document.getElementById('buscaProd');
+busca.value=t;
+buscarProdutos(t);
+busca.scrollIntoView({behavior:'smooth',block:'start'});
+};
+}
+if(t==='Todos'){
+b.onclick=function(){
+var busca=document.getElementById('buscaProd');
+busca.value='';
+buscarProdutos('');
+};
+}
+});
+})();
 </script></body></html>
